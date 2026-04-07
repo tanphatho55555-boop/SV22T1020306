@@ -1,0 +1,77 @@
+﻿@model IEnumerable<OrderDetailViewInfo>
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    var order = ViewBag.Order as SV22T1020306.Models.Sales.OrderViewInfo;
+    decimal total = 0;
+}
+
+<div class="container mt-4 mb-5">
+    <a href="~/Order/Mine" class="text-decoration-none mb-3 d-inline-block text-secondary">
+        <i class="bi bi-arrow-left-short fs-5 align-middle"></i> Quay lại danh sách
+    </a>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold text-primary">Chi tiết đơn hàng #@order?.OrderID</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead class="table-light border-bottom">
+                                <tr>
+                                    <th class="ps-4">Tên sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end pe-4">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    total += item.TotalPrice;
+                                    <tr class="border-bottom">
+                                        <td class="ps-4 py-3">
+                                            <h6 class="mb-0 fw-semibold text-dark">@item.ProductName</h6>
+                                            <small class="text-muted">Đơn giá: @item.SalePrice.ToString("N0") đ</small>
+                                        </td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-end pe-4 fw-semibold text-danger">@item.TotalPrice.ToString("N0") đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Thông tin giao hàng</h5>
+                    <p class="mb-1"><i class="bi bi-person me-2 text-secondary"></i><strong>Khách hàng:</strong> @order?.CustomerName</p>
+                    <p class="mb-1"><i class="bi bi-geo-alt me-2 text-secondary"></i><strong>Tỉnh/Thành:</strong> @order?.DeliveryProvince</p>
+                    <p class="mb-1"><i class="bi bi-house-door me-2 text-secondary"></i><strong>Địa chỉ:</strong> @order?.DeliveryAddress</p>
+                    <p class="mb-3"><i class="bi bi-clock me-2 text-secondary"></i><strong>Ngày đặt:</strong> @order?.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+
+                    <div class="bg-white p-3 rounded border">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tổng tiền hàng:</span>
+                            <span class="fw-semibold">@total.ToString("N0") đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Phí vận chuyển:</span>
+                            <span class="text-success fw-semibold">Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold fs-5 text-dark">Thành tiền:</span>
+                            <strong class="text-danger fs-4">@total.ToString("N0") đ</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+﻿@using SV22T1020306.Models.Sales
+@model IEnumerable<OrderDetailViewInfo>
+@{
+    Layout = null;
+    int stt = 0;
+    decimal sumPrice = 0;
+}
+
+<div class="card card-outline card-success shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-cart"></i> Danh sách mặt hàng đã chọn
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-success">
+                <tr>
+                    <th class="text-center">#</th>
+                    <th style="width:auto">Tên hàng</th>
+                    <th class="text-center" style="width:100px">ĐVT</th>
+                    <th class="text-center" style="width:100px">SL</th>
+                    <th class="text-end" style="width:150px">Giá</th>
+                    <th class="text-end" style="width:150px">Thành tiền</th>
+                    <th style="width:80px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        stt++; // Tăng số thứ tự
+                        sumPrice += item.SalePrice * item.Quantity; // Cộng dồn tổng tiền
+
+                        <tr>
+                            <td class="text-center">@stt</td>
+                            <td>@item.ProductName</td>
+                            <td class="text-center">@item.Unit</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                            <td class="text-end">@((item.SalePrice * item.Quantity).ToString("N0"))</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-primary open-modal" href="/Order/EditCartItem?productId=@item.ProductID">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a class="btn btn-sm btn-danger open-modal" href="/Order/DeleteCartItem?productId=@item.ProductID">
+                                    <i class="bi bi-dash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Giỏ hàng của bạn đang trống!</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5" class="text-end">Tổng cộng:</th>
+                    <th class="text-end fw-bold text-danger">@sumPrice.ToString("N0")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="text-end mt-2">
+                <a class="btn btn-sm btn-danger open-modal" href="/Order/ClearCart">
+                    <i class="bi bi-trash"></i> Xóa sạch giỏ hàng
+                </a>
+            </div>
+        }
+    </div>
+</div>

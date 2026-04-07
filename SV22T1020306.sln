@@ -1,0 +1,70 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36915.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SV22T1020306.Admin", "SV22T1020306.Admin\SV22T1020306.Admin.csproj", "{43AE53F0-5603-4477-93EA-27E9DAF87DB6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SV22T1020306.Shop", "SV22T1020306.Shop\SV22T1020306.Shop.csproj", "{B31F8667-707F-45A2-B8B6-D1013223A101}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SV22T1020306.DataLayers", "SV22T1020306.DomainModels\SV22T1020306.DataLayers.csproj", "{76ED2194-EE66-45A0-B904-59D6935F7780}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SV22T1020306.Models", "SV22T1020306.Models\SV22T1020306.Models.csproj", "{C33DF24B-5CC2-4862-9322-23320487CC58}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Applications", "Applications", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Libraries", "Libraries", "{F937606E-258B-4C52-AFE4-575A4EF3B52C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notes", "Notes", "{560B6216-6B06-4A23-B0E9-96E6FBAC7C2D}"
+	ProjectSection(SolutionItems) = preProject
+		Notes.txt = Notes.txt
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SV22T1020306.BussinessLayers", "SV22T1020306.BussinessLayers\SV22T1020306.BussinessLayers.csproj", "{2CEBA690-BD4A-4E45-8A49-0C7A10E27546}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{7ACA8735-227D-4C9F-82CB-6E25FE6ECC2E}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{43AE53F0-5603-4477-93EA-27E9DAF87DB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{43AE53F0-5603-4477-93EA-27E9DAF87DB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{43AE53F0-5603-4477-93EA-27E9DAF87DB6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{43AE53F0-5603-4477-93EA-27E9DAF87DB6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B31F8667-707F-45A2-B8B6-D1013223A101}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B31F8667-707F-45A2-B8B6-D1013223A101}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B31F8667-707F-45A2-B8B6-D1013223A101}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B31F8667-707F-45A2-B8B6-D1013223A101}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76ED2194-EE66-45A0-B904-59D6935F7780}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76ED2194-EE66-45A0-B904-59D6935F7780}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76ED2194-EE66-45A0-B904-59D6935F7780}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76ED2194-EE66-45A0-B904-59D6935F7780}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C33DF24B-5CC2-4862-9322-23320487CC58}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C33DF24B-5CC2-4862-9322-23320487CC58}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C33DF24B-5CC2-4862-9322-23320487CC58}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C33DF24B-5CC2-4862-9322-23320487CC58}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CEBA690-BD4A-4E45-8A49-0C7A10E27546}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CEBA690-BD4A-4E45-8A49-0C7A10E27546}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CEBA690-BD4A-4E45-8A49-0C7A10E27546}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CEBA690-BD4A-4E45-8A49-0C7A10E27546}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{43AE53F0-5603-4477-93EA-27E9DAF87DB6} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B31F8667-707F-45A2-B8B6-D1013223A101} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{76ED2194-EE66-45A0-B904-59D6935F7780} = {F937606E-258B-4C52-AFE4-575A4EF3B52C}
+		{C33DF24B-5CC2-4862-9322-23320487CC58} = {F937606E-258B-4C52-AFE4-575A4EF3B52C}
+		{2CEBA690-BD4A-4E45-8A49-0C7A10E27546} = {F937606E-258B-4C52-AFE4-575A4EF3B52C}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E2EDCA39-F628-4751-9C00-B67FDD05E3DB}
+	EndGlobalSection
+EndGlobal

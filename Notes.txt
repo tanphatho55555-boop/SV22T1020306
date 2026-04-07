@@ -1,0 +1,98 @@
+﻿
+# tao solution
+
+....
+- vao solution -> add -> project reference -> chon project SV22T1020770.Domain,......
+
+# thiet ke Layout cho SV22T1020770.Admin
+
+- su dung theme AdminLTE4
+- them dau ~/lib.....
+- tao header, sidebar, footer roi copy tu Layout(AdminLTE4) qua
+- line ket cac chuc nang du kien tren Layout
+- tao controller, tao view
+ 
+# cac controller, view du kien cho chuc nang
+
+## acount: cac chuc nang quan ly tai khoan( ca nhan )
+-Account/Login
+-Account/Logout
+-Account/ChangePassword
+
+## supllier: quan li	nha cung cap
+-Supplier/Index
+-Supplier/Create
+-Supplier/Edit{id}
+-Supplier/Delete{id}
+
+## customer: 
+-Customer/Index
+-Customer/Create
+-Customer/Edit{id}
+-Customer/Delete{id}
+-Customer/ChangePassword{id}
+
+## product
+-Product/Index
+-Product/Detail{id}
+-Product/Create
+-Product/Edit{id}
+-Product/Delete{id}
+-Product/ListAttribute{Id}
+-Product/AddAttribute{Id}
+-Product/EditAttribute{productId, attributeId}
+-Product/DeleteAttribute{productId, attributeId}
+-Product/ListPhotos{Id}
+
+## order
+-lam sauu
+
+## employee
+-Employee/Index
+-Employee/Create
+-Employee/Edit{id}
+-Employee/Delete{id}
+-Employee/ChangePassword{id}
+-Employee/ChangeRole{id}
+
+## category
+-Category/Index
+-Category/Create
+-Category/Edit{id}
+-Category/Delete{id}
+
+## shipper
+-Shipper/Index
+-Shipper/Create
+-Shipper/Edit{id}
+-Shipper/Delete{id}
+torng kien truc 3layer thi model co nhung loai nao, thuong co nhung phuong phap to chuc nao
+ Models  - data partmary: province
+		- partner: supplier, customer, shipper
+		- hr: employee
+		- catalog: category, product, productattribute, productphoto
+		- sale: order, orderdetail, orderstatus
+		- security: useracount
+		- common: 
+## tao 2 thu muc trog Datalayer: 
+- interfaces : .khai bao cac interface dinh nghia cac phep xu li du leiu can cai dat
+- sql server: cai dat cac pheps xu li du lieu dua tren cac dinh nghia trong interface
+
+Cần làm : Xác định xem cần cài đặt những chức năng gì ở tầng dữ liệu để đáp ứng đc yêu cầu của bài toán 
+Với các dữ liệu như Supperlier, Customer , Employee , Category:
+Tìm kiếm,lấy dữ liệu phân trang:
+  + Đầu vào như nhau : Page? PageSize? SearchValue?
+  + Đầu ra khác nhau kiểu dữ liệu
+  lấy một bản ghi dựa vào id
+  Bổ sung 1 bản ghi
+  Cập nhât 1 bản ghi
+  Xóa một bản ghi
+  Kiểm tra xem một bản ghi nào đó có dữ liệu liên quan hay không ?
+  => Viết interface để mô tả các chức năng 
+
+  ######
+  3 chức năng chính nằm trong mục accountcontroller(tài khoản):  theo thứ tự là login, logout, change password,update profile,profile,register
+  - Cart: Giỏ hàng , chức năng đưa hàng vào giỏ hàng , quản lý giỏ hàng
+    Home: Trang chủ,có các chức năng xem , tìm kiếm mặt hàng và xem thông tin chi tiết của mặt hàng đó, trong hàm index ở homecontroller 
+  đã có  code của tìm kiếm rồi.
+  - Order: Đặt hàng, thanh toán, xem trạng thái đơn hàng(xem chi tiết đơn hàng), xem lịch sử đơn hàng

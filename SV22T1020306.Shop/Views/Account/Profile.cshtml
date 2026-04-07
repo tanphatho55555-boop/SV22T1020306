@@ -1,0 +1,118 @@
+﻿@using SV22T1020306.Shop
+@model Customer
+@{
+    ViewBag.Title = "Thông tin cá nhân";
+    // Thêm dòng này để móc thẻ chứng nhận của người dùng ra
+    var userInfo = User.GetUserData();
+}
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold fs-5 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-person-circle text-primary me-2"></i>Thông tin cá nhân
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnEdit" onclick="enableEditMode()">
+                        <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+                    </button>
+                    <div id="editActions" style="display: none;">
+                        <button type="submit" form="profileForm" class="btn btn-primary btn-sm me-2">
+                            <i class="bi bi-save me-1"></i>Lưu thay đổi
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="disableEditMode()">
+                            <i class="bi bi-x-circle me-1"></i>Hủy bỏ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form action="~/Account/UpdateProfile" method="post" id="profileForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Email (Tên đăng nhập)</label>
+
+                            <input type="text" class="form-control text-warning" name="Email"
+                                   style="background-color: rgba(255,255,255,0.05) !important;"
+                                   value="@(Model?.Email ?? userInfo?.UserName)" readonly title="Email không thể thay đổi" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            <input type="text" class="form-control editable-input" name="CustomerName" value="@Model?.CustomerName" required disabled />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Số điện thoại</label>
+                                <input type="text" class="form-control editable-input" name="Phone" value="@Model?.Phone" disabled />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Tỉnh/Thành</label>
+                                <input type="text" class="form-control editable-input" name="Province" value="@Model?.Province" disabled />
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Địa chỉ nhận hàng mặc định</label>
+                            <input type="text" class="form-control editable-input" name="Address" value="@Model?.Address" disabled />
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Các phần tử cần thao tác
+        const inputs = document.querySelectorAll('.editable-input');
+        const btnEdit = document.getElementById('btnEdit');
+        const editActions = document.getElementById('editActions');
+        const form = document.getElementById('profileForm');
+
+        // Lưu lại giá trị ban đầu để khôi phục khi bấm "Hủy bỏ"
+        let originalValues = {};
+
+        // 1. HÀM BẬT CHẾ ĐỘ CHỈNH SỬA
+        function enableEditMode() {
+            // Cho phép sửa ở tất cả các ô
+            inputs.forEach(input => {
+                originalValues[input.name] = input.value; // Lưu giá trị cũ
+                input.removeAttribute('disabled'); // Bật ô nhập liệu
+                input.classList.add('border-primary'); // Thêm viền xanh cho đẹp
+            });
+
+            // Ẩn nút "Chỉnh sửa", hiện cặp nút "Lưu/Hủy"
+            btnEdit.style.display = 'none';
+            editActions.style.display = 'block';
+
+            // Tập trung con trỏ vào ô Tên
+            document.getElementsByName('CustomerName')[0].focus();
+        }
+
+        // 2. HÀM TẮT CHẾ ĐỘ CHỈNH SỬA (KHI BẤM HỦY)
+        function disableEditMode() {
+            // Khóa lại tất cả các ô và khôi phục giá trị cũ
+            inputs.forEach(input => {
+                input.setAttribute('disabled', 'disabled'); // Khóa ô nhập liệu
+                input.value = originalValues[input.name]; // Khôi phục giá trị ban đầu
+                input.classList.remove('border-primary'); // Xóa viền xanh
+            });
+
+            // Hiện lại nút "Chỉnh sửa", ẩn cặp nút "Lưu/Hủy"
+            btnEdit.style.display = 'block';
+            editActions.style.display = 'none';
+        }
+    </script>
+}

@@ -1,0 +1,24 @@
+﻿@{
+    ViewBag.Title = "Từ chối truy cập";
+}
+
+<div class="error-page text-center mt-5 pt-5">
+    <h2 class="headline text-danger display-1 fw-bold">
+        <i class="bi bi-exclamation-octagon-fill"></i> 403
+    </h2>
+    <div class="error-content mt-4">
+        <h3><i class="bi bi-x-circle text-danger"></i> Úi chà! Bạn không có quyền vào đây.</h3>
+        <p class="text-muted">
+            Tài khoản của bạn không được cấp quyền để truy cập vào chức năng này. <br />
+            Bạn có thể liên hệ với quản trị viên để xin cấp quyền, hoặc bấm nút dưới đây để quay về vùng an toàn.
+        </p>
+        <div class="mt-4">
+            <a href="~/" class="btn btn-primary px-4">
+                <i class="bi bi-house-door-fill me-2"></i> Về trang chủ
+            </a>
+            <a href="~/Account/Logout" class="btn btn-outline-danger px-4 ms-2">
+                Đăng nhập tài khoản khác
+            </a>
+        </div>
+    </div>
+</div>

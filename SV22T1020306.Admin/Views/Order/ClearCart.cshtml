@@ -1,0 +1,27 @@
+﻿@{
+    Layout = null;
+}
+<div class="modal-dialog">
+    <div class="modal-content">
+        <form action="/Order/ClearCart" method="post" id="frmClearCart">
+            <div class="modal-header text-bg-danger">
+                <strong class="modal-title">Xóa sạch giỏ hàng</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="alert alert-danger d-flex align-items-center mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+                    <div>Bạn có chắc chắn muốn xóa TẤT CẢ mặt hàng trong giỏ không?</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Xác nhận xóa
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+﻿@{
+    Layout = null;
+    @using SV22T1020306.Admin
+}
+
+<form action="~/Order/Shipping/@ViewBag.OrderId" method="post">
+
+    <div class="modal-header text-bg-info">
+        <strong class="modal-title">
+            <i class="bi bi-truck me-1"></i> Chọn người giao hàng
+        </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-12">
+                <input type="hidden" name="id" value="@ViewBag.OrderId" />
+                <label class="form-label fw-bold">Người giao hàng</label>
+
+                <select class="form-select" name="shipperId" asp-items="await SelectListHelper.Shipper()">
+                    <option value="0">-- Vui lòng chọn người giao hàng --</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-bicycle"></i> Giao hàng
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Đóng
+        </button>
+    </div>
+
+</form>

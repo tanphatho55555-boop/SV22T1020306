@@ -1,0 +1,117 @@
+﻿@model PagedResult<OrderViewInfo>
+@{
+    Layout = null; // Chống lồng trang
+}
+<div class="mb-2 text-muted">
+    Hệ thống có <strong>@Model.RowCount</strong> đơn hàng phù hợp.
+</div>
+
+<div class="card">
+    <div class="card-body p-1">
+        <table class="table table-bordered table-hover mb-0 align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th class="text-center">Mã ĐH</th>
+                    <th>Ngày đặt</th>
+                    <th>Khách hàng</th>
+                    <th>Nơi giao</th>
+                    <th>Ngày duyệt</th>
+                    <th>Nhân viên</th>
+                    <th class="text-center" style="width:140px;">Trạng thái</th>
+                    <th class="text-center" style="width:50px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DataItems.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">Không tìm thấy đơn hàng nào!</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold">@item.OrderID</td>
+                            <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+
+                            <td>Mã KH: @item.CustomerID</td>
+
+                            <td>
+                                <strong>@item.DeliveryProvince</strong><br />
+                                <small class="text-muted">@item.DeliveryAddress</small>
+                            </td>
+
+                            <td>@(item.AcceptTime.HasValue? item.AcceptTime.Value.ToString("dd/MM/yyyy") : "Chưa duyệt")</td>
+
+                            <td>@(item.EmployeeID.HasValue ? $"Mã NV: {item.EmployeeID}" : "")</td>
+
+                            <td class="text-center">
+                                @if ((int)item.Status == 1)
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                }
+                                else if ((int)item.Status == 2)
+                                {
+
+                                    <span class="badge bg-info text-dark">Đã duyệt</span>
+                                }
+                                else if ((int)item.Status == 3)
+                                {
+
+                                    <span class="badge bg-primary">Đang giao</span>
+                                }
+                                else if ((int)item.Status == 4)
+                                {
+
+                                    <span class="badge bg-success">Hoàn tất</span>
+                                }
+                                else if ((int)item.Status == -1)
+                                {
+                                    <span class="badge bg-danger">Bị hủy</span>
+                                }
+                                else if ((int)item.Status == -2)
+                                {
+
+                                    <span class="badge bg-secondary">Bị từ chối</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-light text-dark">Khác</span>
+                                }
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <a href="~/Order/Detail/@item.OrderID" class="btn btn-sm btn-primary" title="Xem chi tiết">
+                                    <i class="bi bi-receipt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer">
+        <ul class="pagination justify-content-center mb-0">
+            @foreach (var p in Model.GetDisplayPages())
+            {
+                if (p.Page == 0)
+                {
+                    <li class="page-item disabled"><a class="page-link" href="javascript:;">...</a></li>
+                }
+                else
+                {
+                    <li class="page-item @(p.IsCurrent ? "active" : "")">
+                        <a class="page-link" href="javascript:;"
+                           onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">
+                            @p.Page
+                        </a>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+</div>

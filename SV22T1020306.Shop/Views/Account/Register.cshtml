@@ -1,0 +1,73 @@
+﻿@using SV22T1020306.Models.Partner
+@model Customer
+@{
+    ViewBag.Title = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header text-center py-4" style="background-color: #0f172a;">
+                    <h4 class="mb-0 fw-bold text-white text-uppercase" style="letter-spacing: 1px;">
+                        <i class="bi bi-person-plus-fill text-warning me-2"></i>Tạo tài khoản
+                    </h4>
+                </div>
+                <div class="card-body p-4 p-md-5 bg-white">
+                    @Html.ValidationMessage("Error", new { @class = "text-danger fw-bold d-block mb-3 text-center" })
+
+                    <form action="~/Account/Register" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark">Họ và Tên <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-secondary"></i></span>
+                                <input type="text" class="form-control border-start-0 bg-light" name="CustomerName" value="@Model?.CustomerName" placeholder="Nhập họ tên của bạn" autofocus />
+                            </div>
+                            @Html.ValidationMessage("CustomerName", new { @class = "text-danger small mt-1" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark">Email đăng nhập <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-secondary"></i></span>
+                                <input type="email" class="form-control border-start-0 bg-light" name="Email" value="@Model?.Email" placeholder="ví dụ: hieu@gmail.com" />
+                            </div>
+                            @Html.ValidationMessage("Email", new { @class = "text-danger small mt-1" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark">Mật khẩu <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-shield-lock text-secondary"></i></span>
+                                <input type="password" class="form-control border-start-0 bg-light" name="Password" placeholder="Tạo mật khẩu" />
+                            </div>
+                            @Html.ValidationMessage("Password", new { @class = "text-danger small mt-1" })
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-check2-circle text-secondary"></i></span>
+                                <input type="password" class="form-control border-start-0 bg-light" name="confirmPassword" placeholder="Nhập lại mật khẩu" />
+                            </div>
+                            @Html.ValidationMessage("confirmPassword", new { @class = "text-danger small mt-1" })
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold" style="background-color: #1d4ed8; border-color: #1d4ed8;">
+                                <i class="bi bi-lightning-charge me-1"></i> Ghi danh ngay
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-4 border-top">
+                        <span class="text-muted">Đã có tài khoản? </span>
+                        <a href="~/Account/Login" class="text-primary text-decoration-none fw-bold">Đăng nhập tại đây</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

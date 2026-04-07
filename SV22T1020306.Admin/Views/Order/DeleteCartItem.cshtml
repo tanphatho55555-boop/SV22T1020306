@@ -1,0 +1,31 @@
+﻿@{
+    Layout = null;
+    // Bắt cái productId từ Viewbag do Controller gửi sang
+    int productId = ViewBag.ProductID;
+}
+<div class="modal-dialog">
+    <div class="modal-content">
+        <form action="/Order/DeleteCartItem" method="post" id="frmDeleteCartItem">
+
+            <div class="modal-header text-bg-danger">
+                <strong class="modal-title">Xóa mặt hàng khỏi đơn hàng</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="productId" value="@productId" />
+                <div class="alert alert-danger d-flex align-items-center mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+                    <div>Bạn có chắc chắn muốn xóa mặt hàng này ra khỏi giỏ không?</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Chấp nhận xóa
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>

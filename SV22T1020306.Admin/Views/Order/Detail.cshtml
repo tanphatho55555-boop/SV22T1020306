@@ -1,0 +1,258 @@
+﻿@model Order
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+@section PageToolBar {
+    <div class="btn-group">
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i> Xử lý đơn hàng
+        </button>
+        <ul class="dropdown-menu">
+            @if ((int)Model.Status == 1) // Chờ duyệt
+            {
+                <li><a class="dropdown-item ajax-link" href="~/Order/Accept/@Model.OrderID"><i class="bi bi-check-circle me-1 text-success"></i> Duyệt đơn hàng</a></li>
+                <li><a class="dropdown-item text-danger ajax-link" href="~/Order/Reject/@Model.OrderID"><i class="bi bi-x-circle me-1"></i> Từ chối đơn hàng</a></li>
+            }
+            else if ((int)Model.Status == 2) // Đã duyệt
+            {
+                <li><a class="dropdown-item ajax-link" href="~/Order/Shipping/@Model.OrderID"><i class="bi bi-truck me-1 text-info"></i> Chuyển giao hàng</a></li>
+                <li><a class="dropdown-item text-danger ajax-link" href="~/Order/Cancel/@Model.OrderID"><i class="bi bi-trash me-1"></i> Hủy đơn hàng</a></li>
+            }
+            else if ((int)Model.Status == 3) // Đang giao
+            {
+                <li><a class="dropdown-item ajax-link" href="~/Order/Finish/@Model.OrderID"><i class="bi bi-check-all me-1 text-success"></i> Xác nhận hoàn tất</a></li>
+                <li><a class="dropdown-item text-danger ajax-link" href="~/Order/Cancel/@Model.OrderID"><i class="bi bi-trash me-1"></i> Hủy đơn hàng</a></li>
+            }
+            else
+            {
+                <li><span class="dropdown-item text-muted">Không có thao tác khả dụng</span></li>
+            }
+        </ul>
+    </div>
+
+    @if ((int)Model.Status == -1 || (int)Model.Status == -2)
+    {
+        <a href="~/Order/Delete/@Model.OrderID" class="btn btn-danger ms-1" onclick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?')">
+            <i class="bi bi-trash"></i> Xóa
+        </a>
+    }
+
+    <a href="~/Order" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="alert @((int)Model.Status == 4 ? "alert-success" : ((int)Model.Status < 0 ? "alert-danger" : "alert-warning")) d-flex align-items-center mb-3">
+    <i class="bi @((int)Model.Status == 4 ? "bi-check-circle-fill" : "bi-info-circle-fill") fs-4 me-2"></i>
+    <div>
+        <strong>Trạng thái đơn hàng:</strong>
+        @if ((int)Model.Status == 1)
+        {
+            <span>Đang chờ duyệt</span>
+        }
+        else if ((int)Model.Status == 2)
+        {
+            <span>Đã duyệt (Chờ giao hàng)</span>
+        }
+        else if ((int)Model.Status == 3)
+        {
+            <span>Đang giao hàng</span>
+        }
+        else if ((int)Model.Status == 4)
+        {
+            <span>Đã hoàn tất lúc <b>@(Model.FinishedTime?.ToString("dd/MM/yyyy HH:mm"))</b></span>
+        }
+        else if ((int)Model.Status == -1)
+        {
+            <span>Đã bị hủy</span>
+        }
+        else if ((int)Model.Status == -2)
+        {
+            <span>Bị từ chối</span>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-primary card-outline mb-3">
+            <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-receipt me-2"></i> Thông tin đơn hàng</h5></div>
+            <div class="card-body ps-4 pe-4">
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Mã đơn hàng:</div><div class="col-md-8">#@Model.OrderID</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Ngày lập:</div><div class="col-md-8">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Nhân viên phụ trách:</div><div class="col-md-8">@(string.IsNullOrEmpty(Model.EmployeeName) ? "Chưa phân công" : Model.EmployeeName)</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Ngày duyệt:</div><div class="col-md-8">@(Model.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa duyệt")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-info card-outline mb-3">
+            <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-person me-2"></i> Thông tin khách hàng</h5></div>
+            <div class="card-body ps-4 pe-4">
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Khách hàng:</div><div class="col-md-8">@Model.CustomerName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Điện thoại:</div><div class="col-md-8">@Model.CustomerPhone</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Email:</div><div class="col-md-8">@Model.CustomerEmail</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Địa chỉ:</div><div class="col-md-8">@Model.CustomerAddress</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card card-success card-outline mb-3 h-100">
+            <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-truck me-2"></i> Thông tin giao hàng</h5></div>
+            <div class="card-body ps-4 pe-4">
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Tỉnh / Thành:</div><div class="col-md-8">@Model.DeliveryProvince</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Địa chỉ giao:</div><div class="col-md-8">@Model.DeliveryAddress</div>
+                </div>
+                <hr />
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">Người giao hàng:</div><div class="col-md-8">@(string.IsNullOrEmpty(Model.ShipperName) ? "Chưa có" : Model.ShipperName)</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-4 fw-bold">SĐT Shipper:</div><div class="col-md-8">@Model.ShipperPhone</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 fw-bold">Bắt đầu giao:</div><div class="col-md-8">@(Model.ShippedTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa giao")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-secondary card-outline">
+    <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-box-seam me-2"></i> Danh sách mặt hàng</h5></div>
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary text-center">
+                <tr>
+                    <th>STT</th>
+                    <th>Tên hàng</th>
+                    <th>ĐVT</th>
+                    <th>Số lượng</th>
+                    <th>Giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int stt = 1;
+                    decimal total = 0;
+                    var details = ViewBag.OrderDetails as IEnumerable<SV22T1020306.Models.Sales.OrderDetail>;
+                }
+                @if (details != null && details.Any())
+                {
+                    foreach (var item in details)
+                    {
+                        decimal thanhtien = item.SalePrice * item.Quantity;
+                        total += thanhtien;
+                        <tr>
+                            <td class="text-center">@stt</td>
+                            <td>@item.ProductName</td>
+                            <td class="text-center">@item.Unit</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                            <td class="text-end fw-bold">@thanhtien.ToString("N0")</td>
+                        </tr>
+                        stt++;
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center text-danger">Đơn hàng này chưa có mặt hàng nào!</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5" class="text-end">Tổng cộng:</th>
+                    <th class="text-end text-primary fs-5">@total.ToString("N0")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+        .card-body .row {
+            border-bottom: 1px dotted #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+
+            .card-body .row:last-child {
+                border-bottom: none;
+            }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // 1. Mở Modal khi bấm nút
+            $('.ajax-link').click(function (e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+
+                $.get(url, function (data) {
+                    $('#dialogModal .modal-content').html(data);
+                    $('#dialogModal').modal('show');
+                }).fail(function () {
+                    // 💡 BẪY LỖI: Nếu AJAX chết, ép trình duyệt nhảy thẳng sang link đó để xem lỗi C# là gì!
+                    alert("Lỗi tải giao diện! Hệ thống sẽ chuyển trang để bạn xem chi tiết lỗi nhé.");
+                    window.location.href = url;
+                });
+            });
+
+            // 2. Gửi dữ liệu đi khi bấm Chấp nhận / Giao hàng...
+            $(document).on('submit', '#dialogModal form', function (e) {
+                e.preventDefault();
+                var form = $(this);
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: form.attr('method'),
+                    data: form.serialize(),
+                    success: function (result) {
+                        if (result.code === 1) {
+                            $('#dialogModal').modal('hide');
+                            location.reload(); // F5 lại trang
+                        } else {
+                            alert(result.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Hệ thống đang bận, vui lòng thử lại sau!");
+                    }
+                });
+            });
+        });
+    </script>
+}

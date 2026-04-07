@@ -1,0 +1,40 @@
+﻿@model PaginationSearchInput
+@{
+    ViewBag.Title = "Quản lý Người giao hàng";
+}
+
+@section PageToolBar {
+    <a href="~/Shipper/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+    </a>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="formSearch" action="~/Shipper/Search" method="get" data-target="searchResult" onsubmit="paginationSearch(event, this, 1)">
+            <div class="input-group">
+                <input type="text"
+                       name="searchValue"
+                       class="form-control"
+                       value="@Model?.SearchValue"
+                       placeholder="Tên người giao hàng..." autofocus />
+                <button class="btn btn-info d-flex align-items-center" type="submit">
+                    <i class="bi bi-search me-1"></i> Tìm kiếm
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="searchResult">
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Tự động load dữ liệu trang 1 khi mở trang
+            paginationSearch(null, document.getElementById("formSearch"), 1);
+        });
+    </script>
+}
