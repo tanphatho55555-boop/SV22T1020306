@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SV22T1020306.Admin;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SV22T1020306.BussinessLayers;
 using SV22T1020306.Models.Common;
 using SV22T1020306.Models.Partner;
 
+
 namespace SV22T1020306.Admin.Controllers
 {
+    [Authorize]
     public class CustomerController : Controller
     {
 
@@ -69,7 +72,6 @@ namespace SV22T1020306.Admin.Controllers
 
                 if (string.IsNullOrWhiteSpace(data.Email))
                     ModelState.AddModelError(nameof(data.Email), "Vui lòng nhập email của khách hàng");
-
                 else if (!await PartnerDataService.ValidatelCustomerEmailAsync(data.Email, data.CustomerID))
                     ModelState.AddModelError(nameof(data.Email), "Email đã được sử dụng cho khách hàng khác");
 
@@ -129,10 +131,41 @@ namespace SV22T1020306.Admin.Controllers
             return View(model);
         }
 
-        public IActionResult ChangePassword(int id)
+
+        // =========================================================
+        // 1. CHỨC NĂNG ĐỔI MẬT KHẨU
+        // =========================================================
+
+        [HttpGet]
+        public async Task<IActionResult> ChangePassword(int id)
         {
-            ViewBag.Title = "Đổi mật khẩu khách hàng";
-            return View();
+            var customer = await PartnerDataService.GetCustomerAsync(id);
+            if (customer == null) return RedirectToAction("Index");
+
+            ViewBag.Title = "Đổi mật khẩu nhân viên";
+            return View(customer);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SavePassword(int customerID, string newPassword, string confirmPassword)
+        {
+            var customer = await PartnerDataService.GetCustomerAsync(customerID);
+            if (customer == null) return RedirectToAction("Index");
+
+            if (string.IsNullOrWhiteSpace(newPassword))
+                ModelState.AddModelError("Error", "Vui lòng nhập mật khẩu mới!");
+            else if (newPassword != confirmPassword)
+                ModelState.AddModelError("Error", "Xác nhận mật khẩu không khớp!");
+
+            if (!ModelState.IsValid)
+                return View("ChangePassword", customer);
+            string hashedPassword = CryptHelper.HashMD5(newPassword);
+            bool result = await SecurityDataService.ChangePassword(UserTypes.Customer, customer.Email, hashedPassword);
+
+            if (result) return RedirectToAction("Index");
+
+            ModelState.AddModelError("Error", "Đổi mật khẩu thất bại. Vui lòng thử lại!");
+            return View("ChangePassword", customer);
         }
     }
 }

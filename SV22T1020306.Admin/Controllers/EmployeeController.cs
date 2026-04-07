@@ -1,27 +1,21 @@
-﻿using SV22T1020306.BussinessLayers;
-using Microsoft.AspNetCore.Mvc;
-using SV22T1020306.Admin;
+﻿using Microsoft.AspNetCore.Mvc;
+using SV22T1020306.BussinessLayers;
 using SV22T1020306.Models.Common;
 using SV22T1020306.Models.HR;
+
 
 namespace SV22T1020306.Admin.Controllers
 {
     public class EmployeeController : Controller
     {
-
-
-        // Định nghĩa hằng số Tên Session (Dùng chung cho cả Get và Set để không bao giờ gõ nhầm)
         private const string EMPLOYEE_SEARCH_CONDITION = "EmployeeSearchCondition";
 
         /// <summary>
-        /// Giao diện chính: Hiển thị form tìm kiếm và khung chứa kết quả
+        /// Giao diện chính: Hiển thị form tìm kiếm
         /// </summary>
         public IActionResult Index()
         {
-            // 1. Lấy điều kiện cũ từ Session ra
             var input = ApplicationContext.GetSessionData<PaginationSearchInput>(EMPLOYEE_SEARCH_CONDITION);
-
-            // 2. Nếu chưa có (vào lần đầu) thì tạo mới
             if (input == null)
             {
                 input = new PaginationSearchInput()
@@ -31,32 +25,28 @@ namespace SV22T1020306.Admin.Controllers
                     SearchValue = ""
                 };
             }
-
-            // QUAN TRỌNG: Nhớ truyền input sang giao diện để nó nạp value vào ô tìm kiếm!
             return View(input);
         }
 
         /// <summary>
-        /// Tìm kiếm và trả về kết quả dưới dạng phân trang
+        /// Tìm kiếm và trả về kết quả
         /// </summary>
         public async Task<IActionResult> Search(PaginationSearchInput input)
         {
-            // Ép cứng kích thước trang để tránh thao tác sửa HTML
             input.PageSize = ApplicationContext.PageSize;
-
-            // 3. Cất điều kiện tìm kiếm mới nhất vào lại Session
             ApplicationContext.SetSessionData(EMPLOYEE_SEARCH_CONDITION, input);
-
-            var result = await  HRDataService.ListEmployeesAsync(input);
+            var result = await HRDataService.ListEmployeesAsync(input);
             return View(result);
         }
+
         public IActionResult Create()
         {
             ViewBag.Title = "Bổ sung nhân viên";
             var model = new Employee()
             {
                 EmployeeID = 0,
-                IsWorking = true
+                IsWorking = true,
+                Photo = "nophoto.png"
             };
             return View("Edit", model);
         }
@@ -65,9 +55,7 @@ namespace SV22T1020306.Admin.Controllers
         {
             ViewBag.Title = "Cập nhật thông tin nhân viên";
             var model = await HRDataService.GetEmployeeAsync(id);
-            if (model == null)
-                return RedirectToAction("Index");
-
+            if (model == null) return RedirectToAction("Index");
             return View(model);
         }
 
@@ -76,9 +64,6 @@ namespace SV22T1020306.Admin.Controllers
         {
             try
             {
-                ViewBag.Title = data.EmployeeID == 0 ? "Bổ sung nhân viên" : "Cập nhật thông tin nhân viên";
-
-                //Kiểm tra dữ liệu đầu vào: FullName và Email là bắt buộc, Email chưa được sử dụng bởi nhân viên khác
                 if (string.IsNullOrWhiteSpace(data.FullName))
                     ModelState.AddModelError(nameof(data.FullName), "Vui lòng nhập họ tên nhân viên");
 
@@ -88,9 +73,10 @@ namespace SV22T1020306.Admin.Controllers
                     ModelState.AddModelError(nameof(data.Email), "Email đã được sử dụng bởi nhân viên khác");
 
                 if (!ModelState.IsValid)
+                {
+                    ViewBag.Title = data.EmployeeID == 0 ? "Bổ sung nhân viên" : "Cập nhật thông tin nhân viên";
                     return View("Edit", data);
-
-                //Xử lý upload ảnh
+                }
                 if (uploadPhoto != null)
                 {
                     var fileName = $"{Guid.NewGuid()}{Path.GetExtension(uploadPhoto.FileName)}";
@@ -102,30 +88,23 @@ namespace SV22T1020306.Admin.Controllers
                     data.Photo = fileName;
                 }
 
-                //Tiền xử lý dữ liệu trước khi lưu vào database
                 if (string.IsNullOrEmpty(data.Address)) data.Address = "";
                 if (string.IsNullOrEmpty(data.Phone)) data.Phone = "";
                 if (string.IsNullOrEmpty(data.Photo)) data.Photo = "nophoto.png";
 
-                //Lưu dữ liệu vào database (bổ sung hoặc cập nhật)
                 if (data.EmployeeID == 0)
-                {
                     await HRDataService.AddEmployeeAsync(data);
-                }
                 else
-                {
                     await HRDataService.UpdateEmployeeAsync(data);
-                }
+
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                //TODO: Ghi log lỗi căn cứ vào ex.Message và ex.StackTrace
-                ModelState.AddModelError(string.Empty, "Hệ thống đang bận hoặc dữ liệu không hợp lệ. Vui lòng kiểm tra dữ liệu hoặc thử lại sau" + ex.Message);
+                ModelState.AddModelError(string.Empty, "Lỗi hệ thống: " + ex.Message);
                 return View("Edit", data);
             }
         }
-
 
         public async Task<IActionResult> Delete(int id)
         {
@@ -141,13 +120,82 @@ namespace SV22T1020306.Admin.Controllers
             ViewBag.AllowDelete = !(await HRDataService.IsUsedEmployeeAsync(id));
             return View(model);
         }
-        public IActionResult ChangePassword(int id)
+
+        // =========================================================
+        // 1. CHỨC NĂNG ĐỔI MẬT KHẨU
+        // =========================================================
+
+        [HttpGet]
+        public async Task<IActionResult> ChangePassword(int id)
         {
-            return View();
+            var employee = await HRDataService.GetEmployeeAsync(id);
+            if (employee == null) return RedirectToAction("Index");
+
+            ViewBag.Title = "Đổi mật khẩu nhân viên";
+            return View(employee);
         }
-        public IActionResult ChangeRole(int id)
+
+        [HttpPost]
+        public async Task<IActionResult> SavePassword(int employeeID, string newPassword, string confirmPassword)
         {
-            return View();
+            var employee = await HRDataService.GetEmployeeAsync(employeeID);
+            if (employee == null) return RedirectToAction("Index");
+
+            if (string.IsNullOrWhiteSpace(newPassword))
+                ModelState.AddModelError("Error", "Vui lòng nhập mật khẩu mới!");
+            else if (newPassword != confirmPassword)
+                ModelState.AddModelError("Error", "Xác nhận mật khẩu không khớp!");
+
+            if (!ModelState.IsValid)
+                return View("ChangePassword", employee);
+            // 💡 Mẹo: Nếu đồ án của bạn yêu cầu Hash mật khẩu bằng MD5 trước khi lưu
+            string hashedPassword = CryptHelper.HashMD5(newPassword);
+            bool result = await SecurityDataService.ChangePassword(UserTypes.Employee, employee.Email, hashedPassword);
+
+            if (result) return RedirectToAction("Index");
+
+            ModelState.AddModelError("Error", "Đổi mật khẩu thất bại. Vui lòng thử lại!");
+            return View("ChangePassword", employee);
+        }
+
+        // =========================================================
+        // 2. CHỨC NĂNG PHÂN QUYỀN
+        // =========================================================
+
+        [HttpGet]
+        public async Task<IActionResult> ChangeRole(int id)
+        {
+            var employee = await HRDataService.GetEmployeeAsync(id);
+            if (employee == null) return RedirectToAction("Index");
+
+            var allRoles = new Dictionary<string, string>
+            {
+                { "Quản lý khách hàng", "Thêm, sửa, xóa và xem danh sách khách hàng" },
+                { "Quản lý mặt hàng", "Quản lý thông tin sản phẩm, giá bán, trạng thái" },
+                { "Quản lý đơn hàng", "Tạo, xử lý và theo dõi đơn hàng" },
+                { "Quản trị hệ thống", "Quản lý người dùng, phân quyền, cấu hình hệ thống" }
+            };
+            ViewBag.AllRoles = allRoles;
+
+            // 💡 SỬA TẠI ĐÂY: Xóa bỏ 'await' và chỉ truyền 1 tham số duy nhất là Email
+            ViewBag.GrantedRoles = SecurityDataService.GetUserRoles(employee.Email);
+
+            return View(employee);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveRoles(int employeeID, List<string> roles)
+        {
+            var employee = await HRDataService.GetEmployeeAsync(employeeID);
+            if (employee == null) return RedirectToAction("Index");
+
+            if (roles == null) roles = new List<string>();
+
+            // 💡 SỬA TẠI ĐÂY: Chỉ truyền 2 tham số (Email và List roles) 
+            // Nếu hàm UpdateUserRoles của bạn cũng không phải async thì bỏ luôn await nhé
+            SecurityDataService.UpdateUserRoles(employee.Email, roles);
+
+            return RedirectToAction("Index");
         }
     }
 }

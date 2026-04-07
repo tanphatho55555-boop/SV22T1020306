@@ -1,5 +1,7 @@
 ﻿using SV22T1020306.Models.Security;
 
+using System.Data;
+
 namespace SV22T1020306.DataLayers.Interfaces
 {
     /// <summary>
@@ -24,5 +26,7 @@ namespace SV22T1020306.DataLayers.Interfaces
         /// <param name="password"></param>
         /// <returns></returns>
         Task<bool> ChangePasswordAsync(string userName, string password);
+        List<string> GetUserRoles(string userName);
+        bool UpdateUserRoles(string userName, List<string> roles);
     }
 }

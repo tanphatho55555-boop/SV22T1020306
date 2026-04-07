@@ -4,6 +4,7 @@ using SV22T1020306.DataLayers.Interfaces;
 using SV22T1020306.Models.Common;
 using SV22T1020306.Models.Partner;
 
+
 namespace SV22T1020306.DataLayers.SQLServer
 {
     public class CustomerRepository : ICustomerRepository

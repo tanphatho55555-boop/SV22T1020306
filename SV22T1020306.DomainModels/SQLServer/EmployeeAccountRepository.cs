@@ -31,5 +31,58 @@ namespace SV22T1020306.DataLayers.SQLServer
             var result = await connection.ExecuteAsync(sql, new { Email = userName, Password = password });
             return result > 0;
         }
+        public List<string> GetUserRoles(string userName)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            {
+                // Tìm RoleName của nhân viên dựa vào Email
+                var sql = @"SELECT RoleNames 
+                            FROM Employees
+                            WHERE EmployeeID = (SELECT EmployeeID FROM Employees WHERE Email = @Email)";
+
+                var result = connection.Query<string>(sql, new { Email = userName }, commandType: System.Data.CommandType.Text);
+                return result.ToList();
+            }
+        }
+
+        public bool UpdateUserRoles(string userName, List<string> roles)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Tìm EmployeeID
+                        var empIdSql = "SELECT EmployeeID FROM Employees WHERE Email = @Email";
+                        int empId = connection.ExecuteScalar<int>(empIdSql, new { Email = userName }, transaction);
+
+                        if (empId > 0)
+                        {
+                            // 2. Xóa sạch quyền cũ
+                            var deleteSql = "DELETE FROM EmployeeRoles WHERE EmployeeID = @EmployeeID";
+                            connection.Execute(deleteSql, new { EmployeeID = empId }, transaction);
+                            // 3. Insert các quyền mới được tick
+                            if (roles != null && roles.Count > 0)
+                            {
+                                var insertSql = "INSERT INTO RoleNames (EmployeeID, RoleNames) VALUES (@EmployeeID, @RoleNames)";
+                                foreach (var role in roles)
+                                {
+                                    connection.Execute(insertSql, new { EmployeeID = empId, RoleName = role }, transaction);
+                                }
+                            }
+                        }
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+        }
     }
 }
